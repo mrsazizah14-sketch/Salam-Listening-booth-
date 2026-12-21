@@ -369,6 +369,9 @@
       color: var(--text);
     }
 
+    /* Listening-only mode: the scenario is heard, never shown as text. */
+    .speaker-box { display: none; }
+
     /* Pause 3s Box */
     .pause-box {
       background: #f5f3ff;
@@ -398,6 +401,63 @@
       font-weight: 800;
       margin-bottom: 12px;
       color: #1e293b;
+    }
+
+    .answer-timer {
+      background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+      border: 1.5px solid #93c5fd;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .answer-timer strong {
+      display: block;
+      color: #1e40af;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .answer-timer-count {
+      font-size: 2rem;
+      line-height: 1;
+      font-weight: 800;
+      color: #6d28d9;
+    }
+
+    .reaction-pop {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.15);
+      animation: reactionFade 1.25s ease forwards;
+    }
+
+    .reaction-pop-inner {
+      background: #fff;
+      border-radius: 22px;
+      padding: 22px 30px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.25);
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-align: center;
+      animation: reactionBounce 0.45s ease;
+    }
+
+    @keyframes reactionBounce {
+      0% { transform: scale(0.55); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes reactionFade {
+      0%, 72% { opacity: 1; }
+      100% { opacity: 0; }
     }
 
     /* Options */
@@ -637,8 +697,14 @@
           </div>
         </div>
 
+        <!-- 30-second answer timer (starts after the audio finishes) -->
+        <div class="answer-timer hidden" id="answerTimerBox">
+          <strong id="answerTimerLabel">لديك 30 ثانية لاختيار الإجابة</strong>
+          <span class="answer-timer-count" id="answerTimerCount">30</span>
+        </div>
+
         <!-- Question & Options -->
-        <div id="interactionArea">
+        <div id="interactionArea" class="hidden">
           <div class="question-title" id="questionPrompt"></div>
           <div class="options-list" id="optionsList"></div>
         </div>
@@ -674,10 +740,13 @@
     let answeredCount = 0;
     let currentAnswered = false;
     let pauseInterval = null;
+    let answerTimer = null;
+    let timeRemaining = 30;
 
     // Audio management (prevents overlap and stops cleanly on switch)
     let activeAudio = null;
     let isSpeakingEn = false;
+    let audioRunId = 0;
 
     const MAX_POINTS_PER_Q = 2;
 
@@ -696,7 +765,7 @@
           { title: '4. Report Back — أبلغهم', desc: 'أخبر الفريق بما تغيّر نتيجة حديثهم.' }
         ],
         startBtn: 'ابدأ التحدي الآن',
-        listenInstruction: 'استمع حتى النهاية، ثم اختر الرد الذي يُظهر أنك فهمت المتحدث.',
+        listenInstruction: 'استمع جيداً حتى النهاية. ستظهر خيارات الإجابة بعد انتهاء الصوت.',
         playBtn: 'استمع إلى الموقف',
         stopBtn: 'إيقاف',
         restartBtn: 'إعادة التشغيل',
@@ -704,7 +773,11 @@
         audioPlaying: 'جاري تشغيل الموقف الصوتي...',
         audioStopped: 'تم إيقاف الصوت',
         audioEnded: 'اكتمل المقطع الصوتي',
-        audioMissing: 'تعذر العثور على ملف الصوت في مجلد audio/ — يمكنك قراءة النص أدناه.',
+        audioMissing: 'تعذر تشغيل المقطع الصوتي. حاول إعادة التشغيل.',
+        answerTimerLabel: 'لديك 30 ثانية لاختيار الإجابة',
+        timeUp: 'انتهى الوقت! الاستماع الجيد يحتاج إلى تركيز وسرعة في فهم الاحتياج.',
+        correctReaction: '👏 أحسنت! إجابة صحيحة',
+        wrongReaction: '😔 ليست الإجابة الأفضل، حاول في الموقف التالي',
         pausePrompt: 'توقّف 3 ثوانٍ قبل الرد لتمنح المتحدث مساحة كاملة...',
         nextBtn: 'الموقف التالي',
         finishBtn: 'عرض النتيجة النهائية',
@@ -731,7 +804,7 @@
           { title: '4. Report Back', desc: 'Say what changed because they spoke.' }
         ],
         startBtn: 'Start Challenge',
-        listenInstruction: 'Listen until the end, then choose the response that shows you understood the speaker.',
+        listenInstruction: 'Listen carefully until the end. The answer choices will appear when the audio finishes.',
         playBtn: 'Listen to Scenario',
         stopBtn: 'Stop',
         restartBtn: 'Restart',
@@ -739,7 +812,11 @@
         audioPlaying: 'Playing scenario audio...',
         audioStopped: 'Audio stopped',
         audioEnded: 'Audio finished',
-        audioMissing: 'Audio unavailable — you can read the scenario text below.',
+        audioMissing: 'The audio could not play. Please try again.',
+        answerTimerLabel: 'You have 30 seconds to choose an answer',
+        timeUp: 'Time is up! Active listening needs focus and quick understanding.',
+        correctReaction: '👏 Well done! Correct answer',
+        wrongReaction: '😔 Not the best response. Try again in the next scenario',
         pausePrompt: 'Pause for 3 seconds before replying to give full attention...',
         nextBtn: 'Next Scenario',
         finishBtn: 'View Final Result',
@@ -763,7 +840,7 @@
         roleAr: 'ممرض في نهاية المناوبة:',
         roleEn: 'Nurse at Shift Handover:',
         quoteAr: '«أشعر بضغط شديد اليوم، تسليم المناوبة يتأخر كل يوم ولا أحد ينتبه لما يحدث فعلاً في القسم!»',
-        quoteEn: '“I feel overwhelmed today; shift handover is delayed every day and nobody notices what is really happening on the unit!”',
+        quoteEn: '“I feel overwhelmed. Shift handover is late every day, and no one seems to notice what is happening in the unit.”',
         questionAr: 'ما الاحتياج الأساسي للمتحدث، وكيف تستجيب له؟',
         questionEn: 'What is the speaker’s core need, and how do you respond?',
         options: [
@@ -801,7 +878,7 @@
         roleAr: 'موظفة استقبال العيادات:',
         roleEn: 'Clinic Receptionist:',
         quoteAr: '«لدي فكرة لتقليل وقت انتظار المرضى عند الاستقبال؛ لاحظت أن معظم التأخير يحدث في الفرز الأولي.»',
-        quoteEn: '“I have an idea to reduce patient waiting time at reception; I noticed most delays happen during initial triage.”',
+        quoteEn: '“I have an idea to reduce patient waiting time. Most delays seem to happen during initial triage.”',
         questionAr: 'ما النقطة الأساسية التي ذكرتها المتحدثة، وكيف تؤكد فهمك لها؟',
         questionEn: 'What is the main point she raised, and how do you confirm your understanding?',
         options: [
@@ -839,7 +916,7 @@
         roleAr: 'أخصائي في اجتماع القسم:',
         roleEn: 'Specialist in Team Meeting:',
         quoteAr: '«لا أرى فائدة من مشاركة ملاحظاتي في اجتماعات القسم، لأن القرارات تُتخذ دائماً دون الأخذ برأينا.»',
-        quoteEn: '“I don’t see the point of sharing my feedback in unit meetings because decisions are always made without our input.”',
+        quoteEn: '“I do not see the point of sharing feedback in meetings. Decisions are made without our input.”',
         questionAr: 'ما الذي يحتاجه المتحدث ليشعر بأن صوته مسموع في القرارات؟',
         questionEn: 'What does the speaker need to feel heard in decision-making?',
         options: [
@@ -877,7 +954,7 @@
         roleAr: 'فريق المناوبة المسائية:',
         roleEn: 'Evening Shift Team:',
         quoteAr: '«اقترحنا تعديل جدول المناوبات المسائية لتخفيف الضغط، وحتى الآن لم يخبرنا أحد هل تم اعتماد الفكرة أم رُفضت، وما الذي تغيّر.»',
-        quoteEn: '“We suggested adjusting the evening shift schedule to reduce pressure, and so far nobody has told us whether it was approved or rejected, or what changed.”',
+        quoteEn: '“We suggested changing the evening schedule to reduce pressure. No one has told us what was decided or what changed.”',
         questionAr: 'ما الخطوة المفقودة التي تجعل الاستماع حقيقياً في هذا الموقف؟',
         questionEn: 'What missing step makes listening truly real in this situation?',
         options: [
@@ -1008,6 +1085,7 @@
     function renderScenario() {
       stopScenarioAudio();
       clearInterval(pauseInterval);
+      clearAnswerCountdown();
 
       const s = scenarios[currentIndex];
       const t = uiText[currentLang];
@@ -1026,6 +1104,8 @@
       document.getElementById('speakerRole').textContent = currentLang === 'ar' ? s.roleAr : s.roleEn;
       document.getElementById('speakerQuote').textContent = currentLang === 'ar' ? s.quoteAr : s.quoteEn;
       document.getElementById('questionPrompt').textContent = currentLang === 'ar' ? s.questionAr : s.questionEn;
+      document.getElementById('answerTimerLabel').textContent = t.answerTimerLabel;
+      document.getElementById('answerTimerCount').textContent = '30';
 
       const fb = document.getElementById('feedbackBox');
       fb.className = 'feedback-box hidden';
@@ -1046,16 +1126,35 @@
         list.appendChild(btn);
       });
 
-      // Handle 3-second pause on Scenario 1
+      // Listening-only flow: answers stay hidden until the audio finishes.
       const pauseBox = document.getElementById('pauseBox');
       const interactionArea = document.getElementById('interactionArea');
+      pauseBox.classList.add('hidden');
+      interactionArea.classList.add('hidden');
+      document.getElementById('answerTimerBox').classList.add('hidden');
+      document.getElementById('pausePrompt').textContent = t.pausePrompt;
+    }
+
+    function clearAnswerCountdown() {
+      if (answerTimer) {
+        clearInterval(answerTimer);
+        answerTimer = null;
+      }
+    }
+
+    function handleScenarioAudioEnded() {
+      if (currentAnswered) return;
+      const s = scenarios[currentIndex];
+      const t = uiText[currentLang];
+
       if (s.hasPause) {
         let count = 3;
+        const pauseBox = document.getElementById('pauseBox');
         pauseBox.classList.remove('hidden');
-        interactionArea.classList.add('hidden');
         document.getElementById('pauseCount').textContent = count;
         document.getElementById('pausePrompt').textContent = t.pausePrompt;
 
+        clearInterval(pauseInterval);
         pauseInterval = setInterval(() => {
           count--;
           if (count > 0) {
@@ -1063,18 +1162,57 @@
           } else {
             clearInterval(pauseInterval);
             pauseBox.classList.add('hidden');
-            interactionArea.classList.remove('hidden');
+            revealAnswersAndStartTimer();
           }
         }, 1000);
       } else {
-        pauseBox.classList.add('hidden');
-        interactionArea.classList.remove('hidden');
+        revealAnswersAndStartTimer();
       }
+    }
+
+    function revealAnswersAndStartTimer() {
+      if (currentAnswered) return;
+      const timerBox = document.getElementById('answerTimerBox');
+      const timerCount = document.getElementById('answerTimerCount');
+      document.getElementById('interactionArea').classList.remove('hidden');
+      timerBox.classList.remove('hidden');
+
+      clearAnswerCountdown();
+      timeRemaining = 30;
+      timerCount.textContent = timeRemaining;
+
+      answerTimer = setInterval(() => {
+        timeRemaining--;
+        timerCount.textContent = Math.max(timeRemaining, 0);
+        if (timeRemaining <= 0) {
+          clearAnswerCountdown();
+          handleTimeUp();
+        }
+      }, 1000);
+    }
+
+    function handleTimeUp() {
+      if (currentAnswered) return;
+      currentAnswered = true;
+      answeredCount += 1;
+
+      document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+      document.getElementById('answerTimerBox').classList.add('hidden');
+
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'feedback-box low';
+      fb.textContent = uiText[currentLang].timeUp;
+
+      showAnswerReaction(false);
+      updateMeter();
+      document.getElementById('nextBtn').classList.remove('hidden');
     }
 
     function selectOption(idx, clickedBtn) {
       if (currentAnswered) return;
       currentAnswered = true;
+      clearAnswerCountdown();
+      document.getElementById('answerTimerBox').classList.add('hidden');
 
       const s = scenarios[currentIndex];
       const chosen = s.options[idx];
@@ -1092,12 +1230,77 @@
       fb.className = `feedback-box ${chosen.type}`;
       fb.textContent = currentLang === 'ar' ? chosen.fbAr : chosen.fbEn;
 
+      showAnswerReaction(chosen.type === 'best');
       updateMeter();
       document.getElementById('nextBtn').classList.remove('hidden');
     }
 
+    function showAnswerReaction(isCorrect) {
+      const t = uiText[currentLang];
+      const pop = document.createElement('div');
+      pop.className = 'reaction-pop';
+      pop.innerHTML = `<div class="reaction-pop-inner">${isCorrect ? t.correctReaction : t.wrongReaction}</div>`;
+      document.body.appendChild(pop);
+      setTimeout(() => pop.remove(), 1300);
+
+      if (isCorrect) playApplauseSound();
+      else playSadSound();
+    }
+
+    function createAudioContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      const ctx = new AudioCtx();
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+
+    function playApplauseSound() {
+      const ctx = createAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // Short clustered noise bursts create a lightweight applause effect.
+      for (let i = 0; i < 14; i++) {
+        const length = Math.floor(ctx.sampleRate * 0.11);
+        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let j = 0; j < length; j++) {
+          const decay = 1 - (j / length);
+          data[j] = (Math.random() * 2 - 1) * decay;
+        }
+        const source = ctx.createBufferSource();
+        const gain = ctx.createGain();
+        source.buffer = buffer;
+        gain.gain.value = 0.055 + Math.random() * 0.04;
+        source.connect(gain).connect(ctx.destination);
+        source.start(now + i * 0.055 + Math.random() * 0.025);
+      }
+      setTimeout(() => ctx.close(), 1400);
+    }
+
+    function playSadSound() {
+      const ctx = createAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [392, 330, 262].forEach((frequency, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.001, now + i * 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.22 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.22 + 0.28);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now + i * 0.22);
+        osc.stop(now + i * 0.22 + 0.3);
+      });
+      setTimeout(() => ctx.close(), 1100);
+    }
+
     function nextScenario() {
       stopScenarioAudio();
+      clearAnswerCountdown();
       if (currentIndex < scenarios.length - 1) {
         currentIndex++;
         renderScenario();
@@ -1108,6 +1311,7 @@
 
     function showResults() {
       stopScenarioAudio();
+      clearAnswerCountdown();
       document.getElementById('gameScreen').classList.add('hidden');
       document.getElementById('resultScreen').classList.remove('hidden');
 
@@ -1128,6 +1332,7 @@
     function resetGame() {
       stopScenarioAudio();
       clearInterval(pauseInterval);
+      clearAnswerCountdown();
       currentIndex = 0;
       earnedPoints = 0;
       answeredCount = 0;
@@ -1146,6 +1351,15 @@
       const playBtn = document.getElementById('playAudioBtn');
       const stopBtn = document.getElementById('stopAudioBtn');
       const statusEl = document.getElementById('audioStatus');
+      const runId = ++audioRunId;
+
+      if (!currentAnswered) {
+        clearAnswerCountdown();
+        clearInterval(pauseInterval);
+        document.getElementById('pauseBox').classList.add('hidden');
+        document.getElementById('answerTimerBox').classList.add('hidden');
+        document.getElementById('interactionArea').classList.add('hidden');
+      }
 
       if (currentLang === 'ar') {
         activeAudio = new Audio(s.audioAr);
@@ -1154,10 +1368,12 @@
         statusEl.textContent = t.audioPlaying;
 
         activeAudio.onended = () => {
+          if (runId !== audioRunId) return;
           playBtn.disabled = false;
           stopBtn.disabled = true;
           statusEl.textContent = t.audioEnded;
           activeAudio = null;
+          handleScenarioAudioEnded();
         };
 
         activeAudio.onerror = () => {
@@ -1178,20 +1394,31 @@
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(s.quoteEn.replace(/[“”]/g, ''));
           utter.lang = 'en-US';
-          utter.rate = 0.95;
+          utter.rate = 0.78;
+          utter.pitch = 1.0;
+          utter.volume = 1.0;
+
+          const voices = window.speechSynthesis.getVoices();
+          utter.voice = voices.find(v => /Samantha|Ava|Aria|Google US English/i.test(v.name) && /^en/i.test(v.lang))
+            || voices.find(v => v.lang === 'en-US')
+            || voices.find(v => /^en/i.test(v.lang))
+            || null;
           isSpeakingEn = true;
           playBtn.disabled = true;
           stopBtn.disabled = false;
           statusEl.textContent = t.audioPlaying;
 
           utter.onend = () => {
+            if (runId !== audioRunId) return;
             isSpeakingEn = false;
             playBtn.disabled = false;
             stopBtn.disabled = true;
             statusEl.textContent = t.audioEnded;
+            handleScenarioAudioEnded();
           };
 
           utter.onerror = () => {
+            if (runId !== audioRunId) return;
             isSpeakingEn = false;
             playBtn.disabled = false;
             stopBtn.disabled = true;
@@ -1204,6 +1431,7 @@
     }
 
     function stopScenarioAudio() {
+      audioRunId++;
       const t = uiText[currentLang];
       const playBtn = document.getElementById('playAudioBtn');
       const stopBtn = document.getElementById('stopAudioBtn');
@@ -1230,6 +1458,8 @@
 
     function toggleLanguage() {
       stopScenarioAudio();
+      clearAnswerCountdown();
+      clearInterval(pauseInterval);
       currentLang = currentLang === 'ar' ? 'en' : 'ar';
       document.documentElement.lang = currentLang;
       document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
