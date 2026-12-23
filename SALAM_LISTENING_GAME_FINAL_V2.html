@@ -177,18 +177,149 @@
 
     .hidden { display: none !important; }
 
+    /* Creative intro hero: conversation becomes action */
+    .intro-hero {
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 18px;
+      padding: 22px 16px 20px;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 52% 18%, rgba(134, 239, 172, 0.34), transparent 38%),
+        linear-gradient(155deg, #ffffff 0%, #f0fdf4 62%, #dcfce7 100%);
+      box-shadow: 0 12px 28px rgba(21, 128, 61, 0.11);
+    }
+
+    .intro-hero::before,
+    .intro-hero::after {
+      content: '';
+      position: absolute;
+      width: 190px;
+      height: 70px;
+      border-radius: 50%;
+      border: 16px solid rgba(74, 222, 128, 0.10);
+      pointer-events: none;
+    }
+
+    .intro-hero::before { top: -44px; right: -75px; transform: rotate(-10deg); }
+    .intro-hero::after { bottom: -52px; left: -65px; transform: rotate(12deg); }
+
+    .conversation-art {
+      position: relative;
+      height: 150px;
+      max-width: 410px;
+      margin: 0 auto 12px;
+      direction: ltr;
+    }
+
+    .speech-bubble {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 46% 50% 48% 45%;
+      filter: drop-shadow(0 10px 14px rgba(22, 101, 52, 0.12));
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -17px;
+      border-style: solid;
+    }
+
+    .speech-bubble.back {
+      width: 142px;
+      height: 94px;
+      left: 28px;
+      top: 25px;
+      background: linear-gradient(135deg, #dbeafe, #d1fae5);
+    }
+
+    .speech-bubble.back::after {
+      left: 24px;
+      border-width: 22px 22px 0 0;
+      border-color: #d1fae5 transparent transparent transparent;
+    }
+
+    .speech-bubble.front {
+      width: 170px;
+      height: 105px;
+      left: 105px;
+      top: 42px;
+      background: linear-gradient(135deg, #15803d, #4ade80);
+      z-index: 2;
+    }
+
+    .speech-bubble.front::after {
+      left: 31px;
+      border-width: 24px 24px 0 0;
+      border-color: #34c767 transparent transparent transparent;
+    }
+
+    .bubble-dots { display: flex; gap: 10px; }
+    .bubble-dots i {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(22, 101, 52, 0.36);
+    }
+    .front .bubble-dots i { background: rgba(255, 255, 255, 0.92); }
+
+    .impact-check {
+      position: absolute;
+      right: 28px;
+      top: 20px;
+      z-index: 3;
+      width: 100px;
+      height: 100px;
+      transform: rotate(-4deg);
+    }
+
+    .impact-check::before {
+      content: '';
+      position: absolute;
+      width: 36px;
+      height: 72px;
+      left: 30px;
+      top: 3px;
+      border-right: 22px solid #65d51d;
+      border-bottom: 22px solid #65d51d;
+      border-radius: 7px;
+      transform: rotate(42deg);
+      filter: drop-shadow(0 8px 8px rgba(22, 101, 52, 0.18));
+    }
+
+    .impact-rings {
+      position: absolute;
+      right: 18px;
+      bottom: 3px;
+      width: 120px;
+      height: 34px;
+      border: 4px solid rgba(74, 222, 128, 0.25);
+      border-radius: 50%;
+    }
+
+    .impact-rings::after {
+      content: '';
+      position: absolute;
+      inset: 6px 18px;
+      border: 3px solid rgba(21, 128, 61, 0.20);
+      border-radius: 50%;
+    }
+
     /* Listening Impact Statement */
     .verse-card {
       position: relative;
       overflow: hidden;
-      background:
-        radial-gradient(circle at 50% -10%, rgba(45, 212, 191, 0.25), transparent 48%),
-        linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
-      border: 1.5px solid #86efac;
+      background: rgba(255, 255, 255, 0.93);
+      border: 1px solid rgba(134, 239, 172, 0.75);
       border-radius: 20px;
-      padding: 20px 16px 17px;
+      padding: 18px 16px 16px;
       text-align: center;
-      margin-bottom: 20px;
+      margin: 0;
+      box-shadow: 0 8px 24px rgba(22, 101, 52, 0.08);
     }
 
     .verse-ar {
@@ -198,7 +329,7 @@
       color: var(--primary-dark);
       direction: rtl;
       unicode-bidi: isolate;
-      margin: 8px 0 6px;
+      margin: 0 0 8px;
       line-height: 1.55;
     }
 
@@ -209,58 +340,28 @@
       color: #1e293b;
       direction: ltr;
       unicode-bidi: isolate;
-      margin-bottom: 13px;
+      margin-bottom: 0;
       line-height: 1.5;
     }
 
-    .verse-ref {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 7px;
-      padding-top: 12px;
-      border-top: 1px solid #dcfce7;
-      font-size: 0.8rem;
-      color: var(--primary-dark);
-      font-weight: 700;
-    }
-
-    .verse-ref b {
-      color: #94a3b8;
-      font-weight: 800;
-    }
-
-    .listening-wave {
-      height: 38px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 5px;
-      direction: ltr;
-    }
-
-    .listening-wave span {
-      width: 5px;
-      height: 12px;
+    .challenge-meta {
+      width: fit-content;
+      margin: 18px auto 16px;
+      padding: 9px 20px;
+      border: 1px solid #bbf7d0;
       border-radius: 999px;
-      background: linear-gradient(180deg, #4ade80, #15803d);
-      animation: listeningPulse 1.15s ease-in-out infinite;
+      background: linear-gradient(90deg, #f0fdf4, #dcfce7);
+      color: #166534;
+      font-size: 0.9rem;
+      font-weight: 800;
+      box-shadow: 0 5px 14px rgba(21, 128, 61, 0.08);
     }
 
-    .listening-wave span:nth-child(2),
-    .listening-wave span:nth-child(6) { height: 21px; animation-delay: 0.12s; }
-    .listening-wave span:nth-child(3),
-    .listening-wave span:nth-child(5) { height: 30px; animation-delay: 0.24s; }
-    .listening-wave span:nth-child(4) { height: 38px; animation-delay: 0.36s; }
-
-    @keyframes listeningPulse {
-      0%, 100% { transform: scaleY(0.58); opacity: 0.6; }
-      50% { transform: scaleY(1); opacity: 1; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .listening-wave span { animation: none; }
+    #introScreen .primary-btn {
+      min-height: 58px;
+      border-radius: 18px;
+      font-size: 1.08rem;
+      box-shadow: 0 12px 24px rgba(21, 128, 61, 0.22);
     }
 
     /* Intro Habits */
@@ -800,7 +901,9 @@
 
     @media (max-width: 520px) {
       .habits-grid { grid-template-columns: 1fr; }
-      .verse-ar { font-size: 1.5rem; }
+      .verse-ar { font-size: 1.32rem; }
+      .conversation-art { height: 135px; transform: scale(0.92); margin: -5px auto 4px; }
+      .intro-hero { padding: 18px 12px 17px; }
     }
   </style>
 </head>
@@ -835,23 +938,19 @@
     <div class="content">
       <!-- Screen 1: Intro -->
       <div id="introScreen">
-        <div class="verse-card">
-          <div class="listening-wave" aria-hidden="true">
-            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <div class="intro-hero">
+          <div class="conversation-art" aria-hidden="true">
+            <div class="speech-bubble back"><span class="bubble-dots"><i></i><i></i><i></i></span></div>
+            <div class="speech-bubble front"><span class="bubble-dots"><i></i><i></i><i></i></span></div>
+            <div class="impact-check"></div>
+            <div class="impact-rings"></div>
           </div>
-          <div class="verse-ar" lang="ar" dir="rtl">الاستماع ليس صمتًا؛ بل فهمٌ يصنع أثرًا.</div>
-          <div class="verse-en" lang="en" dir="ltr">Listening is not silence—it is understanding that makes an impact.</div>
-          <div class="verse-ref" dir="rtl">
-            <span>استمع</span><b>←</b><span>افهم</span><b>←</b><span>اصنع أثرًا</span>
+          <div class="verse-card">
+            <div class="verse-ar" lang="ar" dir="rtl">الاستماع ليس صمتًا؛ بل فهمٌ يصنع أثرًا.</div>
+            <div class="verse-en" lang="en" dir="ltr">Listening is more than silence—it’s understanding that makes a difference.</div>
           </div>
         </div>
-
-        <p id="introSubtitle" style="font-size: 0.95rem; color: #334155; line-height: 1.65; font-weight: 600;">
-          استمع بإنصات. اتخذ إجراءً. أخبرهم بما تغير. اختبر مهاراتك في العادات الأربع للاستماع النشط من خلال 4 مواقف قصيرة من واقع بيئة العمل:
-        </p>
-
-        <div class="habits-grid" id="habitsGrid"></div>
-
+        <div class="challenge-meta" id="challengeMeta">⏱ 30 ثانية&nbsp;&nbsp;•&nbsp;&nbsp;▰ 4 مواقف</div>
         <button class="primary-btn" id="startBtn" onclick="startGame()">ابدأ التحدي الآن</button>
       </div>
 
@@ -955,6 +1054,7 @@
         langBtn: 'English',
         meterLabel: 'مؤشر ثقة الفريق الحالي',
         startReaction: 'ابدأ التحدي لقياس أثر استماعك على ثقة الفريق',
+        challengeMeta: '⏱ 30 ثانية  •  ▰ 4 مواقف',
         introSubtitle: 'استمع بإنصات. اتخذ إجراءً. أخبرهم بما تغير. اختبر مهاراتك في العادات الأربع للاستماع النشط من خلال 4 مواقف قصيرة من واقع بيئة العمل:',
         habits: [
           { title: '1. Pause — توقّف', desc: 'عدّ 3 ثوانٍ بصمت قبل أن ترد.' },
@@ -995,6 +1095,7 @@
         langBtn: 'العربية',
         meterLabel: 'Current Team Trust Index',
         startReaction: 'Start the challenge to see how your listening impacts team trust',
+        challengeMeta: '⏱ 30 seconds  •  ▰ 4 scenarios',
         introSubtitle: 'Listen fully. Act on it. Tell them what changed. Practice the 4 habits of Active Listening across 4 short workplace scenarios:',
         habits: [
           { title: '1. Pause', desc: 'Count three seconds before you answer.' },
@@ -1260,16 +1361,8 @@
       document.getElementById('headerTitle').textContent = t.headerTitle;
       document.getElementById('langToggle').textContent = t.langBtn;
       document.getElementById('meterLabel').textContent = t.meterLabel;
-      document.getElementById('introSubtitle').textContent = t.introSubtitle;
+      document.getElementById('challengeMeta').textContent = t.challengeMeta;
       document.getElementById('startBtn').textContent = t.startBtn;
-
-      const grid = document.getElementById('habitsGrid');
-      grid.innerHTML = t.habits.map(h => `
-        <div class="habit-item">
-          <strong>${h.title}</strong>
-          <span>${h.desc}</span>
-        </div>
-      `).join('');
 
       updateMeter();
     }
